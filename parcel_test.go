@@ -44,22 +44,20 @@ func TestAddGetDelete(t *testing.T) {
 	resId, err := store.Add(parcel)
 	assert.NoError(t, err)
 	assert.NotEqual(t, resId, 0)
+	parcel.Number = resId
 	// get
 	// получите только что добавленную посылку, убедитесь в отсутствии ошибки
 	// проверьте, что значения всех полей в полученном объекте совпадают со значениями полей в переменной parcel
 	resParcel, err := store.Get(resId)
 	assert.NoError(t, err)
-	assert.Equal(t, resParcel.Client, parcel.Client)
-	assert.Equal(t, resParcel.Status, parcel.Status)
-	assert.Equal(t, resParcel.Address, parcel.Address)
-	assert.Equal(t, resParcel.CreatedAt, parcel.CreatedAt)
+	assert.Equal(t, resParcel, parcel)
 	// delete
 	// удалите добавленную посылку, убедитесь в отсутствии ошибки
 	// проверьте, что посылку больше нельзя получить из БД
 	err = store.Delete(resId)
 	assert.NoError(t, err)
 	_, err = store.Get(resId)
-	assert.Equal(t, err, sql.ErrNoRows)
+	require.ErrorIs(t, err, sql.ErrNoRows)
 }
 
 // TestSetAddress проверяет обновление адреса
@@ -165,9 +163,6 @@ func TestGetByClient(t *testing.T) {
 		// убедитесь, что значения полей полученных посылок заполнены верно
 		test, ok := parcelMap[parcel.Number]
 		assert.True(t, ok)
-		assert.Equal(t, test.Client, parcel.Client)
-		assert.Equal(t, test.Status, parcel.Status)
-		assert.Equal(t, test.Address, parcel.Address)
-		assert.Equal(t, test.CreatedAt, parcel.CreatedAt)
+		assert.Equal(t, test, parcel)
 	}
 }
